@@ -1,51 +1,113 @@
-
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 # decisionpaths
 
 <!-- badges: start -->
-
+[![CRAN status](https://www.r-pkg.org/badges/version/decisionpaths)](https://CRAN.R-project.org/package=decisionpaths)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 <!-- badges: end -->
 
-The goal of decisionpaths is to …
+## Overview
+
+`decisionpaths` audits treatment patterns in longitudinal health data:
+who receives a treatment, when they start, how persistently they stay on
+it, and how these patterns differ across patient groups. It works with
+person-period data from electronic health records, claims, registries,
+cohorts, and trials, and it is built for incomplete follow-up.
+
+Every person-period is **observed**, **missing**, or **not at risk**:
+
+| Status | Example | Path token |
+|---|---|---|
+| Observed | treatment known for that period | `0` or `1` |
+| Missing | at risk, but the record is absent (loss to follow-up) | `NA` |
+| Not at risk | before entry, after death, ineligible | `.` |
+
+A patient with missing periods and no observed treatment is **unknown**,
+not untreated, so the share ever treated is reported with bounds. The
+same holds period by period: `dp_audit()` reports the share treated among
+patients with a record and bounds on the share among all patients at
+risk.
+
+| Function | What it does |
+|---|---|
+| `dp_from_episodes()` | Turn start–stop treatment episodes and follow-up windows into person-periods; episodes with a missing date stop the function or make the periods they could cover unknown |
+| `dp_build()` | Place person-period data on a common schedule with observed / missing / not-at-risk status |
+| `dp_describe()` | Per-patient descriptors: share of periods treated, switching, onset, longest run, ever-treated status |
+| `dp_initiation()` | Cumulative incidence of treatment initiation with staggered entry and censoring; reports how many patients were censored at a gap |
+| `dp_dri()` | Switching, persistence against two benchmarks, cluster-bootstrap intervals |
+| `dp_entropy()` | Shannon entropy of treatment paths, with Miller–Madow correction |
+| `dp_equity()` | Group counts, bounds on the share ever treated, standardized mean differences |
+| `dp_audit()` | All of the above in one call, plus the share treated in each period with bounds over all at-risk patients |
+
+### Persistence and its two benchmarks
+
+A patient treated in every period never switches, so a low switching rate
+can mean high exposure rather than continuity. The **persistence index**
+compares observed switches with those expected if each patient's treated
+periods were in random order (the runs count of Wald and Wolfowitz, 1940).
+With `wave_benchmark = TRUE`, `dp_dri()` also holds fixed the number of
+patients treated in each period. This is the exact conditional null of a
+logistic model with patient and period effects, so it separates carry-over
+from stable patient differences and common time trends. When everyone
+follows the same rollout, or each patient switches once and stays treated,
+the totals leave no room to test, and the package says so.
 
 ## Installation
 
-You can install the development version of decisionpaths like so:
+```r
+install.packages("decisionpaths")
 
-``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+# development version
+# install.packages("remotes")
+remotes::install_github("subirhait/decisionpaths")
 ```
 
-## Example
+## Example: IV antibiotics in a cystic fibrosis trial
 
-This is a basic example which shows you how to solve a common problem:
+The `rhDNase` data in the survival package record courses of intravenous
+antibiotics (start and stop day) for 647 patients randomized to rhDNase or
+placebo and followed for about 24 weeks.
 
-``` r
+```r
 library(decisionpaths)
-## basic example code
+library(survival)
+
+d  <- rhDNase
+fu <- d[!duplicated(d$id), c("id", "trt", "entry.dt", "end.dt")]
+fu$entry <- 0
+fu$exit  <- as.numeric(fu$end.dt - fu$entry.dt)
+fu$arm   <- factor(ifelse(fu$trt == 1, "rhDNase", "Placebo"))
+ep <- d[!is.na(d$ivstart), c("id", "ivstart", "ivstop")]
+
+pp <- dp_from_episodes(ep, fu[, c("id", "arm", "entry", "exit")],
+                       id = "id", start = "ivstart", stop = "ivstop",
+                       entry = "entry", exit = "exit",
+                       period = 14, n_periods = 12)
+dp <- dp_build(pp, id, period, treated, group = arm, eligible = eligible)
+
+dp_equity(dp, ref = "Placebo")$summary   # treated / never / unknown, bounds
+dp_initiation(dp)                        # 43.4% placebo vs 33.1% rhDNase by week 24
+dp_dri(dp, wave_benchmark = TRUE)        # persistence 0.39, beyond the period trend
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`?
-You can include R chunks like so:
+## References
 
-``` r
-summary(cars)
-#>      speed           dist       
-#>  Min.   : 4.0   Min.   :  2.00  
-#>  1st Qu.:12.0   1st Qu.: 26.00  
-#>  Median :15.0   Median : 36.00  
-#>  Mean   :15.4   Mean   : 42.98  
-#>  3rd Qu.:19.0   3rd Qu.: 56.00  
-#>  Max.   :25.0   Max.   :120.00
-```
+- Kaplan, E. L., & Meier, P. (1958). Nonparametric estimation from
+  incomplete observations. *Journal of the American Statistical
+  Association*, 53(282), 457–481. <https://doi.org/10.1080/01621459.1958.10501452>
+- Shannon, C. E. (1948). A mathematical theory of communication.
+  *Bell System Technical Journal*, 27(3), 379–423.
+  <https://doi.org/10.1002/j.1538-7305.1948.tb01338.x>
+- Strona, G., Nappo, D., Boccacci, F., Fattorini, S., & San-Miguel-Ayanz, J.
+  (2014). A fast and unbiased procedure to randomize ecological binary
+  matrices with fixed row and column totals. *Nature Communications*, 5,
+  4114. <https://doi.org/10.1038/ncomms5114>
+- Wald, A., & Wolfowitz, J. (1940). On a test whether two samples are from
+  the same population. *The Annals of Mathematical Statistics*, 11(2),
+  147–162. <https://doi.org/10.1214/aoms/1177731909>
 
-You’ll still need to render `README.Rmd` regularly, to keep `README.md`
-up-to-date. `devtools::build_readme()` is handy for this.
+## Author
 
-You can also embed plots, for example:
-
-<img src="man/figures/README-pressure-1.png" width="100%" />
-
-In that case, don’t forget to commit and push the resulting figure
-files, so they display on GitHub and CRAN.
+Subir Hait, Michigan State University (<haitsubi@msu.edu>),
+ORCID [0009-0004-9871-9677](https://orcid.org/0009-0004-9871-9677)
