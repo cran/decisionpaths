@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Incomplete follow-up: bounds, sensitivity, weights, and competing events</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Incomplete follow-up: bounds, sensitivity,
+weights, and competing events</h1>
+
+
+
+<p>Real records rarely say whether a patient was treated in every
+period. Some periods are missing, some patients leave, and some die.
+This vignette uses simulated data, where the full truth is known, to
+show what each tool in <strong>decisionpaths</strong> does with such
+gaps and what it assumes.</p>
+<div id="simulated-cohort" class="section level2">
+<h2>Simulated cohort</h2>
+<p>Eight hundred patients are followed for ten periods. Patients with
+severe disease are more likely to be treated, more likely to have a
+period with no record, and more likely to die. Group B is treated a
+little more often. After death a patient is not at risk.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(decisionpaths)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">800</span>; Tn <span class="ot">&lt;-</span> <span class="dv">10</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>severe <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.4</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>arm    <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span>, <span class="st">&quot;B&quot;</span>), n, <span class="at">replace =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>rows <span class="ot">&lt;-</span> <span class="fu">vector</span>(<span class="st">&quot;list&quot;</span>, n)</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>deaths <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">integer</span>(<span class="dv">0</span>), <span class="at">period =</span> <span class="fu">integer</span>(<span class="dv">0</span>))</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">seq_len</span>(n)) {</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  p_tx  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">2.2</span> <span class="sc">+</span> <span class="fl">1.3</span> <span class="sc">*</span> severe[i] <span class="sc">+</span> <span class="fl">0.4</span> <span class="sc">*</span> (arm[i] <span class="sc">==</span> <span class="st">&quot;B&quot;</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  p_die <span class="ot">&lt;-</span> <span class="fl">0.01</span> <span class="sc">+</span> <span class="fl">0.03</span> <span class="sc">*</span> severe[i]</span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  alive <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">TRUE</span>, Tn); died <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span>Tn) <span class="cf">if</span> (alive[t <span class="sc">-</span> <span class="dv">1</span>] <span class="sc">&amp;&amp;</span> <span class="fu">runif</span>(<span class="dv">1</span>) <span class="sc">&lt;</span> p_die) { died <span class="ot">&lt;-</span> t; alive[t<span class="sc">:</span>Tn] <span class="ot">&lt;-</span> <span class="cn">FALSE</span>; <span class="cf">break</span> }</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(died)) deaths <span class="ot">&lt;-</span> <span class="fu">rbind</span>(deaths, <span class="fu">data.frame</span>(<span class="at">id =</span> i, <span class="at">period =</span> died))</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  rx_true <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(alive, <span class="fu">rbinom</span>(Tn, <span class="dv">1</span>, p_tx), <span class="cn">NA</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>  seen    <span class="ot">&lt;-</span> <span class="fu">runif</span>(Tn) <span class="sc">&gt;</span> <span class="fu">plogis</span>(<span class="sc">-</span><span class="fl">2.4</span> <span class="sc">+</span> <span class="fl">1.6</span> <span class="sc">*</span> severe[i])</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>  rows[[i]] <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> i, <span class="at">period =</span> <span class="dv">1</span><span class="sc">:</span>Tn, <span class="at">arm =</span> arm[i],</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>                          <span class="at">rx_true =</span> rx_true,</span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>                          <span class="at">rx =</span> <span class="fu">ifelse</span>(alive <span class="sc">&amp;</span> seen, rx_true, <span class="cn">NA</span>),</span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>                          <span class="at">alive =</span> alive)</span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>}</span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a>d <span class="ot">&lt;-</span> <span class="fu">do.call</span>(rbind, rows)</span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a>cov <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">id =</span> <span class="fu">seq_len</span>(n), <span class="at">severe =</span> severe)</span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="fu">nrow</span>(deaths)</span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt; [1] 140</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="fu">mean</span>(<span class="fu">is.na</span>(d<span class="sc">$</span>rx[d<span class="sc">$</span>alive]))</span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; [1] 0.1614103</span></span></code></pre></div>
+<p>The truth uses <code>rx_true</code>; the analysis sees only
+<code>rx</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>dp <span class="ot">&lt;-</span> <span class="fu">dp_build</span>(d, id, period, rx, <span class="at">group =</span> arm, <span class="at">eligible =</span> alive)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; ℹ 561 of 800 unit(s) lack an observed decision at one or more at-risk waves of</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   the 10-wave schedule (1172 unit-wave(s) in total).</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; ℹ Use `gaps = &quot;break&quot;` in `dp_describe()`, `dp_dri()`, or `dp_audit()` so that</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   missing waves break runs and transitions.</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>truth_prev <span class="ot">&lt;-</span> <span class="fu">tapply</span>(d<span class="sc">$</span>rx_true[d<span class="sc">$</span>alive], d<span class="sc">$</span>period[d<span class="sc">$</span>alive], mean)</span></code></pre></div>
+</div>
+<div id="the-observed-share-is-biased-the-bounds-are-not" class="section level2">
+<h2>1. The observed share is biased; the bounds are not</h2>
+<p>Severe patients are treated more and recorded less, so the share
+among recorded periods is too low.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>dp0 <span class="ot">&lt;-</span> <span class="fu">dp_build</span>(d, id, period, rx, <span class="at">eligible =</span> alive)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="co">#&gt; ℹ 561 of 800 unit(s) lack an observed decision at one or more at-risk waves of</span></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt;   the 10-wave schedule (1172 unit-wave(s) in total).</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; ℹ Use `gaps = &quot;break&quot;` in `dp_describe()`, `dp_dri()`, or `dp_audit()` so that</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   missing waves break runs and transitions.</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a>pr <span class="ot">&lt;-</span> <span class="fu">dp_audit</span>(dp0)<span class="sc">$</span>prevalence</span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">period =</span> pr<span class="sc">$</span>period, <span class="at">truth =</span> <span class="fu">round</span>(truth_prev, <span class="dv">3</span>),</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a>           <span class="at">observed =</span> <span class="fu">round</span>(pr<span class="sc">$</span>prevalence, <span class="dv">3</span>),</span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a>           <span class="at">lower =</span> <span class="fu">round</span>(pr<span class="sc">$</span>prev_lower, <span class="dv">3</span>), <span class="at">upper =</span> <span class="fu">round</span>(pr<span class="sc">$</span>prev_upper, <span class="dv">3</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt;    period truth observed lower upper</span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; 1       1 0.228    0.209 0.169 0.361</span></span>
+<span id="cb3-12"><a href="#cb3-12" tabindex="-1"></a><span class="co">#&gt; 2       2 0.215    0.196 0.160 0.343</span></span>
+<span id="cb3-13"><a href="#cb3-13" tabindex="-1"></a><span class="co">#&gt; 3       3 0.212    0.212 0.178 0.337</span></span>
+<span id="cb3-14"><a href="#cb3-14" tabindex="-1"></a><span class="co">#&gt; 4       4 0.188    0.175 0.150 0.292</span></span>
+<span id="cb3-15"><a href="#cb3-15" tabindex="-1"></a><span class="co">#&gt; 5       5 0.212    0.206 0.170 0.344</span></span>
+<span id="cb3-16"><a href="#cb3-16" tabindex="-1"></a><span class="co">#&gt; 6       6 0.188    0.177 0.150 0.301</span></span>
+<span id="cb3-17"><a href="#cb3-17" tabindex="-1"></a><span class="co">#&gt; 7       7 0.193    0.172 0.147 0.291</span></span>
+<span id="cb3-18"><a href="#cb3-18" tabindex="-1"></a><span class="co">#&gt; 8       8 0.206    0.195 0.165 0.319</span></span>
+<span id="cb3-19"><a href="#cb3-19" tabindex="-1"></a><span class="co">#&gt; 9       9 0.179    0.176 0.148 0.306</span></span>
+<span id="cb3-20"><a href="#cb3-20" tabindex="-1"></a><span class="co">#&gt; 10     10 0.191    0.173 0.147 0.297</span></span></code></pre></div>
+<p>The bounds always contain the truth, because they make no assumption
+about the missing periods. They are wide because about one period in six
+is missing.</p>
+</div>
+<div id="inverse-probability-weights" class="section level2">
+<h2>2. Inverse-probability weights</h2>
+<p>If recording depends on severity and severity is known, weighting by
+the inverse probability of being recorded removes the bias.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>w <span class="ot">&lt;-</span> <span class="fu">dp_ipw</span>(dp0, <span class="sc">~</span> severe, <span class="at">covariates =</span> cov, <span class="at">B =</span> <span class="dv">0</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">period =</span> w<span class="sc">$</span>time, <span class="at">truth =</span> <span class="fu">round</span>(truth_prev, <span class="dv">3</span>),</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>           <span class="at">observed =</span> <span class="fu">round</span>(w<span class="sc">$</span>observed_share, <span class="dv">3</span>), <span class="at">weighted =</span> <span class="fu">round</span>(w<span class="sc">$</span>ipw_share, <span class="dv">3</span>))</span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt;    period truth observed weighted</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; 1       1 0.228    0.209    0.224</span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; 2       2 0.215    0.196    0.211</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; 3       3 0.212    0.212    0.227</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; 4       4 0.188    0.175    0.186</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; 5       5 0.212    0.206    0.215</span></span>
+<span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co">#&gt; 6       6 0.188    0.177    0.189</span></span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="co">#&gt; 7       7 0.193    0.172    0.186</span></span>
+<span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a><span class="co">#&gt; 8       8 0.206    0.195    0.205</span></span>
+<span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co">#&gt; 9       9 0.179    0.176    0.190</span></span>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="co">#&gt; 10     10 0.191    0.173    0.183</span></span></code></pre></div>
+<p>The weighted shares sit close to the truth. This works only because
+the model includes the variable that drives both treatment and
+recording. With <code>B &gt; 0</code>, <code>dp_ipw()</code> adds
+bootstrap intervals that refit the model.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">dp_ipw</span>(dp0, <span class="sc">~</span> severe, <span class="at">covariates =</span> cov, <span class="at">B =</span> <span class="dv">50</span>))</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="tipping-point-sensitivity" class="section level2">
+<h2>3. Tipping-point sensitivity</h2>
+<p>Often the variable that drives recording is not available. Then
+<code>dp_sensitivity()</code> asks how different the unknown periods
+would have to be to change a conclusion. Here the conclusion is that
+more patients in group B than in group A were ever treated.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">dp_sensitivity</span>(dp, <span class="at">measure =</span> <span class="st">&quot;ever&quot;</span>, <span class="at">contrast =</span> <span class="st">&quot;group&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;A&quot;</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>s</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; ── Tipping-point sensitivity: share ever treated ──</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; delta = odds of treatment in an unknown period relative to a known period in</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; the same wave and group; delta = 1: unknown periods like known ones.</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; Tipping points use the independence estimate. The dependence bounds can include</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; zero sooner.</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; ── B - A</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; At delta = 1  : +0.046</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; Bounds        : -0.128 to +0.204</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; Dependence bounds include 0 at delta = 1: no</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: 1.4 (opposite directions)</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: none in range (both deltas equal)</span></span>
+<span id="cb6-17"><a href="#cb6-17" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: 0.265 (first varied, reference at 1)</span></span>
+<span id="cb6-18"><a href="#cb6-18" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: 1.67 (reference varied, first at 1)</span></span>
+<span id="cb6-19"><a href="#cb6-19" tabindex="-1"></a><span class="co">#&gt; Tipping delta : 1.94 (opposite directions)</span></span>
+<span id="cb6-20"><a href="#cb6-20" tabindex="-1"></a><span class="co">#&gt; Tipping delta : none in range (both deltas equal)</span></span>
+<span id="cb6-21"><a href="#cb6-21" tabindex="-1"></a><span class="co">#&gt; Tipping delta : 0.0765 (first varied, reference at 1)</span></span>
+<span id="cb6-22"><a href="#cb6-22" tabindex="-1"></a><span class="co">#&gt; Tipping delta : 3.14 (reference varied, first at 1)</span></span></code></pre></div>
+<p><code>delta</code> is the odds of treatment in an unknown period
+relative to a known period in the same group and period. The “opposite
+directions” tipping point is the smallest equal and opposite shift,
+lowering the odds in group B and raising them in group A, that removes
+the difference.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">plot</span>(s)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+</div>
+<div id="competing-events" class="section level2">
+<h2>4. Competing events</h2>
+<p>Deaths end the chance of starting treatment. Treating them as
+censoring estimates initiation in a world without death and overstates
+it. To show this effect alone, this section uses the complete records
+(<code>rx_true</code>), so that deaths are the only reason follow-up
+ends early.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>dp_full <span class="ot">&lt;-</span> <span class="fu">dp_build</span>(d, id, period, rx_true, <span class="at">eligible =</span> alive)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>km <span class="ot">&lt;-</span> <span class="fu">dp_initiation</span>(dp_full)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>aj <span class="ot">&lt;-</span> <span class="fu">dp_initiation</span>(dp_full, <span class="at">competing =</span> deaths)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co"># truth: share of all patients whose first treated period is at or before t</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a>first_tx <span class="ot">&lt;-</span> <span class="fu">tapply</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(d)), d<span class="sc">$</span>id, <span class="cf">function</span>(r) {</span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">which</span>(d<span class="sc">$</span>rx_true[r] <span class="sc">==</span> <span class="dv">1</span>); <span class="cf">if</span> (<span class="fu">length</span>(k)) <span class="fu">min</span>(k) <span class="cf">else</span> <span class="cn">Inf</span> })</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a>true_cif <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="dv">1</span><span class="sc">:</span>Tn, <span class="cf">function</span>(t) <span class="fu">mean</span>(first_tx <span class="sc">&lt;=</span> t))</span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">period =</span> <span class="dv">1</span><span class="sc">:</span>Tn, <span class="at">truth =</span> <span class="fu">round</span>(true_cif, <span class="dv">3</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a>           <span class="at">kaplan_meier =</span> <span class="fu">round</span>(km<span class="sc">$</span>cum_inc, <span class="dv">3</span>),</span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a>           <span class="at">aalen_johansen =</span> <span class="fu">round</span>(aj<span class="sc">$</span>cum_inc, <span class="dv">3</span>))</span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;    period truth kaplan_meier aalen_johansen</span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt; 1       1 0.228        0.228          0.228</span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt; 2       2 0.379        0.383          0.379</span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 3       3 0.479        0.486          0.479</span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 4       4 0.564        0.575          0.564</span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; 5       5 0.637        0.654          0.637</span></span>
+<span id="cb8-18"><a href="#cb8-18" tabindex="-1"></a><span class="co">#&gt; 6       6 0.681        0.701          0.681</span></span>
+<span id="cb8-19"><a href="#cb8-19" tabindex="-1"></a><span class="co">#&gt; 7       7 0.720        0.744          0.720</span></span>
+<span id="cb8-20"><a href="#cb8-20" tabindex="-1"></a><span class="co">#&gt; 8       8 0.759        0.787          0.759</span></span>
+<span id="cb8-21"><a href="#cb8-21" tabindex="-1"></a><span class="co">#&gt; 9       9 0.775        0.805          0.775</span></span>
+<span id="cb8-22"><a href="#cb8-22" tabindex="-1"></a><span class="co">#&gt; 10     10 0.795        0.828          0.795</span></span></code></pre></div>
+<p>The Aalen-Johansen estimate equals the truth, because with complete
+records it is the observed share who started by each period. The
+Kaplan-Meier estimate is too high. With missing periods, both estimators
+also censor at the first missing period, so both then assume that a
+missing period says nothing about the chance of starting.</p>
+</div>
+<div id="time-to-discontinuation" class="section level2">
+<h2>5. Time to discontinuation</h2>
+<p>Once treated, how long do patients stay on treatment? The answer
+depends on what an unknown period is taken to mean. The three choices
+are scenarios, not bounds: each changes who stays in the risk set, so
+the curves need not be ordered and the truth need not lie between
+them.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;stop&quot;</span>, <span class="st">&quot;censor&quot;</span>, <span class="st">&quot;continue&quot;</span>), <span class="cf">function</span>(u) {</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">dp_discontinuation</span>(dp0, <span class="at">unknown =</span> u)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">round</span>(r<span class="sc">$</span>on_treatment[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], <span class="dv">3</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>})</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;       stop censor continue</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt; [1,] 0.179  0.217    0.352</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; [2,] 0.042  0.064    0.155</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; [3,] 0.008  0.016    0.072</span></span></code></pre></div>
+</div>
+<div id="summary" class="section level2">
+<h2>Summary</h2>
+<table>
+<colgroup>
+<col width="50%" />
+<col width="50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Assumption about unknown periods</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bounds (<code>dp_audit</code>, <code>dp_equity</code>)</td>
+<td>None</td>
+</tr>
+<tr class="even">
+<td><code>dp_sensitivity()</code></td>
+<td>Odds of treatment relative to known periods = <code>delta</code>;
+for “ever treated”, independence across a patient’s unknown periods
+(dependence bounds also given)</td>
+</tr>
+<tr class="odd">
+<td><code>dp_ipw()</code></td>
+<td>Recording depends only on the modelled covariates, the model is
+correct, and every period has a real chance of being recorded</td>
+</tr>
+<tr class="even">
+<td><code>dp_initiation()</code>, <code>dp_discontinuation()</code></td>
+<td>Censoring unrelated to treatment; <code>unknown</code> gives other
+scenarios</td>
+</tr>
+</tbody>
+</table>
+<p>Report the bounds first, then the estimate that rests on an
+assumption you can defend, and a sensitivity analysis for that
+assumption.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

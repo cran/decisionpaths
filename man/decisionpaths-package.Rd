@@ -13,8 +13,11 @@ from person-period data with incomplete follow-up. Start with
 \code{\link{dp_build}} (person-period data), then
 \code{\link{dp_audit}} or the individual functions:
 \code{\link{dp_describe}}, \code{\link{dp_initiation}},
-\code{\link{dp_dri}}, \code{\link{dp_entropy}}, and
-\code{\link{dp_equity}}.
+\code{\link{dp_discontinuation}}, \code{\link{dp_dri}},
+\code{\link{dp_entropy}}, and \code{\link{dp_equity}}. For unknown
+periods, \code{\link{dp_sensitivity}} gives a tipping-point analysis
+between the bounds and \code{\link{dp_ipw}} weights for missingness
+that depends on covariates. See \code{vignette("decisionpaths")}.
 }
 \seealso{
 Useful links:
@@ -26,11 +29,6 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: Subir Hait \email{haitsubi@msu.edu} (\href{https://orcid.org/0009-0004-9871-9677}{ORCID})
-
-Authors:
-\itemize{
-  \item Subir Hait \email{haitsubi@msu.edu} (\href{https://orcid.org/0009-0004-9871-9677}{ORCID})
-}
 
 }
 \keyword{internal}

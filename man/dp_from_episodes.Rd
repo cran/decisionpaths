@@ -18,7 +18,9 @@ dp_from_episodes(
   n_periods = NULL,
   after_exit = c("missing", "not_at_risk"),
   exit_type = NULL,
-  missing_dates = c("error", "unknown")
+  grace = 0,
+  missing_dates = c("error", "unknown"),
+  partial_period = c("observed_days", "unknown_if_ambiguous")
 )
 }
 \arguments{
@@ -55,8 +57,15 @@ holding \code{"missing"} or \code{"not_at_risk"} per patient, for
 cohorts where some exits are losses and others are deaths or planned
 ends.}
 
+\item{grace}{Number of untreated days allowed between two episodes of the
+same patient before they count as separate. Default 0.}
+
 \item{missing_dates}{What to do with episodes whose start or stop is
 missing: \code{"error"} (default) or \code{"unknown"}; see Details.}
+
+\item{partial_period}{How a period cut short by a loss to follow-up is
+classified: \code{"observed_days"} (default) or
+\code{"unknown_if_ambiguous"}; see Details.}
 }
 \value{
 A data frame with one row per patient and period: the id, any
@@ -81,6 +90,28 @@ period is \code{treated} when the treated days inside follow-up reach
 \code{min_days}, or, when \code{min_share} is given, when they reach that
 share of the followed days in the period (a period-level proportion of
 days covered). Every patient gets the same number of rows.
+
+\strong{A last period cut short by exit.} When exit falls inside a period,
+only its followed days are seen. With \code{partial_period =
+"observed_days"} (the default) the period is classified from those days,
+so \code{min_share} is a share of the followed days. That answers "was
+the patient treated while followed?". If the question is about the whole
+scheduled period and the exit was a loss to follow-up (\code{"missing"}
+exit type), the days after exit are unknown, not untreated: with
+\code{partial_period = "unknown_if_ambiguous"}, such a period is
+\code{treated = 1} if the followed days already meet the threshold,
+\code{0} if it could not be met even if every unfollowed day were
+treated, and \code{NA} (unknown, still at risk) otherwise. The threshold
+is then \code{min_days}, or \code{min_share} times the full period
+length. Exits of type \code{"not_at_risk"} are unaffected, since there
+the days after exit are not at risk.
+
+A \code{grace} period (a permissible gap) bridges short breaks between
+episodes of the same patient: episodes separated by at most
+\code{grace} untreated days are joined, and the days between them count
+as treated. This is the usual way to allow for late refills when
+episodes come from dispensing records. The default, 0, joins only
+overlapping or adjacent episodes.
 
 Periods that start after a patient's exit need a decision about what
 exit means. If follow-up ended by loss or withdrawal, treatment in those

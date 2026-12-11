@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting started with decisionpaths</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting started with decisionpaths</h1>
+
+
+
+<p>This vignette walks through one analysis from start to finish. The
+data come from a randomized trial of rhDNase in cystic fibrosis, which
+ships with the <strong>survival</strong> package as
+<code>rhDNase</code>. Patients were followed for about 169 days. The
+outcome here is a treatment decision: whether a patient received
+intravenous (IV) antibiotics for a lung exacerbation. Each row of
+<code>rhDNase</code> is one IV course, with its first and last day
+counted from the patient’s entry.</p>
+<p>The questions are the ones the package is built for. Who received IV
+antibiotics, when did they start, how long did a course last, and did
+the two trial arms differ? Follow-up is short for some patients, so the
+analysis has to separate “not treated” from “not observed”.</p>
+<div id="from-treatment-episodes-to-person-periods" class="section level2">
+<h2>1. From treatment episodes to person-periods</h2>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(decisionpaths)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>rh <span class="ot">&lt;-</span> survival<span class="sc">::</span>rhDNase</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>followup <span class="ot">&lt;-</span> <span class="fu">unique</span>(<span class="fu">data.frame</span>(</span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="at">pid   =</span> rh<span class="sc">$</span>id,</span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="at">entry =</span> <span class="dv">0</span>,</span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="at">exit  =</span> <span class="fu">as.numeric</span>(rh<span class="sc">$</span>end.dt <span class="sc">-</span> rh<span class="sc">$</span>entry.dt),</span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>  <span class="at">arm   =</span> <span class="fu">ifelse</span>(rh<span class="sc">$</span>trt <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;rhDNase&quot;</span>, <span class="st">&quot;placebo&quot;</span>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>))</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>episodes <span class="ot">&lt;-</span> rh[<span class="sc">!</span><span class="fu">is.na</span>(rh<span class="sc">$</span>ivstart), <span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;ivstart&quot;</span>, <span class="st">&quot;ivstop&quot;</span>)]</span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">names</span>(episodes)[<span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="st">&quot;pid&quot;</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>pp <span class="ot">&lt;-</span> <span class="fu">dp_from_episodes</span>(episodes, followup, <span class="at">id =</span> <span class="st">&quot;pid&quot;</span>,</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>                       <span class="at">start =</span> <span class="st">&quot;ivstart&quot;</span>, <span class="at">stop =</span> <span class="st">&quot;ivstop&quot;</span>,</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>                       <span class="at">entry =</span> <span class="st">&quot;entry&quot;</span>, <span class="at">exit =</span> <span class="st">&quot;exit&quot;</span>,</span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>                       <span class="at">period =</span> <span class="dv">14</span>, <span class="at">n_periods =</span> <span class="dv">12</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="fu">head</span>(pp)</span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="co">#&gt;   pid entry exit     arm period period_start days_followed days_treated treated</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="co">#&gt; 1   1     0  168 rhDNase      1            0            14            0       0</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="co">#&gt; 2   1     0  168 rhDNase      2           14            14            0       0</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="co">#&gt; 3   1     0  168 rhDNase      3           28            14            0       0</span></span>
+<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="co">#&gt; 4   1     0  168 rhDNase      4           42            14            0       0</span></span>
+<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="co">#&gt; 5   1     0  168 rhDNase      5           56            14            0       0</span></span>
+<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="co">#&gt; 6   1     0  168 rhDNase      6           70            14            0       0</span></span>
+<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="co">#&gt;   eligible</span></span>
+<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="co">#&gt; 1     TRUE</span></span>
+<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="co">#&gt; 2     TRUE</span></span>
+<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="co">#&gt; 3     TRUE</span></span>
+<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="co">#&gt; 4     TRUE</span></span>
+<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="co">#&gt; 5     TRUE</span></span>
+<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="co">#&gt; 6     TRUE</span></span></code></pre></div>
+<p>Each patient now has 12 periods of 14 days. A period is treated when
+any day of it falls inside an IV course. Periods after a patient’s last
+day are <code>NA</code>, because the trial does not tell us what
+happened then.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>dp <span class="ot">&lt;-</span> <span class="fu">dp_build</span>(pp, pid, period, treated, <span class="at">group =</span> arm, <span class="at">eligible =</span> eligible)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="co">#&gt; ℹ 18 of 647 unit(s) lack an observed decision at one or more at-risk waves of</span></span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a><span class="co">#&gt;   the 12-wave schedule (112 unit-wave(s) in total).</span></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co">#&gt; ℹ Use `gaps = &quot;break&quot;` in `dp_describe()`, `dp_dri()`, or `dp_audit()` so that</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   missing waves break runs and transitions.</span></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a>dp</span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; ── Decision path object ──</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; Units       : 647</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a><span class="co">#&gt; Rows        : 7764</span></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co">#&gt; Schedule    : 12 wave(s)</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="co">#&gt; Balanced    : yes</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a><span class="co">#&gt; Missing     : 112 at-risk unit-wave(s)</span></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co">#&gt; Not at risk : 0 unit-wave(s) (eligible = FALSE)</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co">#&gt; Prevalence  : 0.098</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a><span class="co">#&gt; Group       : arm</span></span></code></pre></div>
+</div>
+<div id="who-was-ever-treated" class="section level2">
+<h2>2. Who was ever treated?</h2>
+<p>A patient with an observed IV course was treated. A patient followed
+for all 12 periods without one was never treated. A patient who left
+early without a course is unknown. The share ever treated is therefore
+an interval.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>eq <span class="ot">&lt;-</span> <span class="fu">dp_equity</span>(dp, <span class="at">ref =</span> <span class="st">&quot;placebo&quot;</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>eq<span class="sc">$</span>summary[, <span class="fu">c</span>(<span class="st">&quot;arm&quot;</span>, <span class="st">&quot;n&quot;</span>, <span class="st">&quot;n_assigned&quot;</span>, <span class="st">&quot;n_never&quot;</span>, <span class="st">&quot;n_unknown&quot;</span>,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>               <span class="st">&quot;prop_ever_lower&quot;</span>, <span class="st">&quot;prop_ever_upper&quot;</span>, <span class="st">&quot;prop_ever_known&quot;</span>)]</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 8</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   arm         n n_assigned n_never n_unknown prop_ever_lower prop_ever_upper</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt;   &lt;chr&gt;   &lt;int&gt;      &lt;int&gt;   &lt;int&gt;     &lt;int&gt;           &lt;dbl&gt;           &lt;dbl&gt;</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 1 placebo   325        140     180         5           0.431           0.446</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 2 rhDNase   322        106     212         4           0.329           0.342</span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt; # ℹ 1 more variable: prop_ever_known &lt;dbl&gt;</span></span></code></pre></div>
+<p><code>prop_ever_known</code> uses only patients whose status is
+known. It equals the true share only if early leavers resemble those who
+stayed.</p>
+</div>
+<div id="when-did-treatment-start" class="section level2">
+<h2>3. When did treatment start?</h2>
+<p><code>dp_initiation()</code> gives the cumulative incidence of a
+first IV course, with staggered entry and censoring at the end of
+follow-up.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>ini <span class="ot">&lt;-</span> <span class="fu">dp_initiation</span>(dp)</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>ini</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co">#&gt; ── Cumulative incidence of initiation ──</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a><span class="co">#&gt; placebo      0.434 (0.382 to 0.490) by 12; 140 initiations</span></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co">#&gt; rhDNase      0.331 (0.283 to 0.386) by 12; 106 initiations</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="co">#&gt; ℹ 22 unit(s) were treated in their first at-risk period. If that treatment could have begun before entry, use `new_users = TRUE` to drop them.</span></span>
+<span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a><span class="co">#&gt; ℹ 9 unit(s) censored at a missing wave before any initiation; 0 of them have later observed waves that are not used. If gaps are informative, report the ever-treated bounds from `dp_equity()`.</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">plot</span>(ini)</span></code></pre></div>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<p>The estimate is the Kaplan-Meier estimate with time counted in
+periods. If follow-up had ended by death, the deaths would go in
+<code>competing</code> and the result would be the Aalen-Johansen
+cumulative incidence instead.</p>
+</div>
+<div id="how-long-did-a-course-last" class="section level2">
+<h2>4. How long did a course last?</h2>
+<p><code>dp_discontinuation()</code> starts the clock at a patient’s
+first treated period and counts periods until treatment stops. A
+<code>grace</code> of one period allows one untreated period between
+treated ones.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="fu">dp_discontinuation</span>(dp, <span class="at">grace =</span> <span class="dv">0</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt; ── Time to discontinuation (grace = 0 period(s), unknown periods: censor) ──</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; placebo      on treatment after 11 period(s): 0.024 (0.005 to 0.073); median 2 period(s); 116 stops</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; rhDNase      on treatment after 11 period(s): 0.024 (0.003 to 0.096); median 2 period(s); 91 stops</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; ℹ 246 starter(s); 0 with an unknown period before their first observed treated period.</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; ℹ 7 unit(s) censored at an unknown period. Compare the scenarios `unknown = &quot;stop&quot;` and `unknown = &quot;continue&quot;`.</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="fu">dp_discontinuation</span>(dp, <span class="at">grace =</span> <span class="dv">1</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a><span class="co">#&gt; ── Time to discontinuation (grace = 1 period(s), unknown periods: censor) ──</span></span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a><span class="co">#&gt; placebo      on treatment after 11 period(s): 0.044 (0.011 to 0.112); median 2 period(s); 109 stops</span></span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a><span class="co">#&gt; rhDNase      on treatment after 11 period(s): 0.070 (0.025 to 0.149); median 2 period(s); 80 stops</span></span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a><span class="co">#&gt; ℹ 246 starter(s); 0 with an unknown period before their first observed treated period.</span></span>
+<span id="cb6-16"><a href="#cb6-16" tabindex="-1"></a><span class="co">#&gt; ℹ 9 unit(s) censored at an unknown period. Compare the scenarios `unknown = &quot;stop&quot;` and `unknown = &quot;continue&quot;`.</span></span></code></pre></div>
+</div>
+<div id="how-much-do-the-unknown-patients-matter" class="section level2">
+<h2>5. How much do the unknown patients matter?</h2>
+<p>The two arms differ in the share ever treated, but each share is an
+interval. <code>dp_sensitivity()</code> asks how different the unknown
+patients would have to be for the difference to vanish. Its parameter
+<code>delta</code> is an odds ratio: the odds of treatment in an unknown
+period relative to a known period in the same arm and period.
+<code>delta = 1</code> means unknown periods look like known ones.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>s <span class="ot">&lt;-</span> <span class="fu">dp_sensitivity</span>(dp, <span class="at">measure =</span> <span class="st">&quot;ever&quot;</span>, <span class="at">contrast =</span> <span class="st">&quot;group&quot;</span>, <span class="at">ref =</span> <span class="st">&quot;placebo&quot;</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>s</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt; ── Tipping-point sensitivity: share ever treated ──</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; delta = odds of treatment in an unknown period relative to a known period in</span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; the same wave and group; delta = 1: unknown periods like known ones.</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; Tipping points use the independence estimate. The dependence bounds can include</span></span>
+<span id="cb7-9"><a href="#cb7-9" tabindex="-1"></a><span class="co">#&gt; zero sooner.</span></span>
+<span id="cb7-10"><a href="#cb7-10" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb7-11"><a href="#cb7-11" tabindex="-1"></a><span class="co">#&gt; ── rhDNase - placebo</span></span>
+<span id="cb7-12"><a href="#cb7-12" tabindex="-1"></a><span class="co">#&gt; At delta = 1  : -0.103</span></span>
+<span id="cb7-13"><a href="#cb7-13" tabindex="-1"></a><span class="co">#&gt; Bounds        : -0.117 to -0.089</span></span>
+<span id="cb7-14"><a href="#cb7-14" tabindex="-1"></a><span class="co">#&gt; Dependence bounds include 0 at delta = 1: no</span></span>
+<span id="cb7-15"><a href="#cb7-15" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: none in range (opposite directions)</span></span>
+<span id="cb7-16"><a href="#cb7-16" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: none in range (both deltas equal)</span></span>
+<span id="cb7-17"><a href="#cb7-17" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: none in range (first varied, reference at 1)</span></span>
+<span id="cb7-18"><a href="#cb7-18" tabindex="-1"></a><span class="co">#&gt; Dependence bounds first include 0 at delta: none in range (reference varied, first at 1)</span></span>
+<span id="cb7-19"><a href="#cb7-19" tabindex="-1"></a><span class="co">#&gt; Tipping delta : none in range (opposite directions)</span></span>
+<span id="cb7-20"><a href="#cb7-20" tabindex="-1"></a><span class="co">#&gt; Tipping delta : none in range (both deltas equal)</span></span>
+<span id="cb7-21"><a href="#cb7-21" tabindex="-1"></a><span class="co">#&gt; Tipping delta : none in range (first varied, reference at 1)</span></span>
+<span id="cb7-22"><a href="#cb7-22" tabindex="-1"></a><span class="co">#&gt; Tipping delta : none in range (reference varied, first at 1)</span></span></code></pre></div>
+<p>Here no value of <code>delta</code> removes the difference. Only nine
+patients have unknown status, so even the bounds, which let every
+unknown period be treated in one arm and untreated in the other, keep
+the rhDNase arm below placebo. With more unknown periods, the tipping
+points show how strong a departure the conclusion can survive.</p>
+</div>
+<div id="the-full-audit" class="section level2">
+<h2>6. The full audit</h2>
+<p><code>dp_audit()</code> collects the share treated in each period
+with its bounds, per-patient descriptors, initiation, persistence of
+treatment status, path entropy, and the group comparison.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>au <span class="ot">&lt;-</span> <span class="fu">dp_audit</span>(dp)</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>au<span class="sc">$</span>prevalence</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 12 × 7</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt;    period     n n_missing n_not_at_risk prevalence prev_lower prev_upper</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;     &lt;int&gt; &lt;int&gt;     &lt;int&gt;         &lt;int&gt;      &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;  1      1   647         0             0     0.0340     0.0340     0.0340</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt;  2      2   646         1             0     0.0666     0.0665     0.0680</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt;  3      3   644         3             0     0.0870     0.0866     0.0912</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt;  4      4   640         7             0     0.106      0.105      0.116 </span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt;  5      5   639         8             0     0.103      0.102      0.114 </span></span>
+<span id="cb8-11"><a href="#cb8-11" tabindex="-1"></a><span class="co">#&gt;  6      6   637        10             0     0.104      0.102      0.117 </span></span>
+<span id="cb8-12"><a href="#cb8-12" tabindex="-1"></a><span class="co">#&gt;  7      7   637        10             0     0.121      0.119      0.134 </span></span>
+<span id="cb8-13"><a href="#cb8-13" tabindex="-1"></a><span class="co">#&gt;  8      8   637        10             0     0.118      0.116      0.131 </span></span>
+<span id="cb8-14"><a href="#cb8-14" tabindex="-1"></a><span class="co">#&gt;  9      9   633        14             0     0.112      0.110      0.131 </span></span>
+<span id="cb8-15"><a href="#cb8-15" tabindex="-1"></a><span class="co">#&gt; 10     10   632        15             0     0.112      0.110      0.133 </span></span>
+<span id="cb8-16"><a href="#cb8-16" tabindex="-1"></a><span class="co">#&gt; 11     11   631        16             0     0.106      0.104      0.128 </span></span>
+<span id="cb8-17"><a href="#cb8-17" tabindex="-1"></a><span class="co">#&gt; 12     12   629        18             0     0.107      0.104      0.131</span></span></code></pre></div>
+<p>The companion vignette, <code>vignette(&quot;incomplete-followup&quot;)</code>,
+shows on simulated data how the bounds, the sensitivity analysis,
+inverse-probability weights, and competing events behave when the truth
+is known.</p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
